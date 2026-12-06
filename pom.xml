@@ -152,9 +152,6 @@
                 <rules>
                   <enforceBytecodeVersion>
                     <maxJdkVersion>${javaVersion}</maxJdkVersion>
-                    <excludes>
-                      <exclude>org.ow2.asm:asm</exclude>
-                    </excludes>
                   </enforceBytecodeVersion>
                   <requireSameVersions />
                 </rules>
