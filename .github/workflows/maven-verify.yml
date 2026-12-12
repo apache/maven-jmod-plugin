@@ -26,4 +26,5 @@ jobs:
     name: Verify
     uses: apache/maven-gh-actions-shared/.github/workflows/maven-verify.yml@v5
     with:
+      jdk-ea: '28-ea'
       maven4-enabled: true
