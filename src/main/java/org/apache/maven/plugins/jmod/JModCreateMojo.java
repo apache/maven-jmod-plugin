@@ -279,9 +279,6 @@ public class JModCreateMojo extends AbstractJModMojo {
     @Parameter(defaultValue = "${project.build.directory}", required = true, readonly = true)
     private File outputDirectory;
 
-    // calculated based on jmod(.exe)/../..
-    private File javaHome;
-
     @Inject
     public JModCreateMojo(ToolchainManager toolchainManager, LocationManager locationManager) {
         super(toolchainManager);
@@ -292,16 +289,8 @@ public class JModCreateMojo extends AbstractJModMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
         try {
             String jModExecutable = getJModExecutable();
-            File jModExecuteableFile = new File(jModExecutable);
-            javaHome = jModExecuteableFile.getParentFile().getParentFile();
-            File jmodsFolderJDK = new File(javaHome, JMODS);
-            getLog().debug("Parent: " + javaHome.getAbsolutePath());
-            getLog().debug("jmodsFolder: " + jmodsFolderJDK.getAbsolutePath());
-
-            if (!jmodsFolderJDK.exists()) {
-                throw new IOException(
-                        "JMODS folder does not exists. You might use a JDK which does not ship this anymore due to JEP 493 (Java 24). For more information also see: https://openjdk.org/jeps/493");
-            }
+            File javaHome = new File(jModExecutable).getParentFile().getParentFile();
+            File systemJmods = new File(javaHome, JMODS);
 
             preparePaths();
 
@@ -320,7 +309,7 @@ public class JModCreateMojo extends AbstractJModMojo {
             // create the jmods folder...
             modsFolder.mkdirs();
 
-            Commandline cmd = createJModCreateCommandLine(resultingJModFile);
+            Commandline cmd = createJModCreateCommandLine(resultingJModFile, systemJmods);
             cmd.setExecutable(jModExecutable);
 
             executeCommand(cmd, outputDirectory);
@@ -502,7 +491,7 @@ public class JModCreateMojo extends AbstractJModMojo {
         }
     }
 
-    private Commandline createJModCreateCommandLine(File resultingJModFile) {
+    private Commandline createJModCreateCommandLine(File resultingJModFile, File systemJmods) {
         Commandline command = new Commandline();
         command.createArg().setValue("create");
         if (moduleVersion != null) {
@@ -563,10 +552,15 @@ public class JModCreateMojo extends AbstractJModMojo {
         }
 
         List<String> modulePaths = new ArrayList<>(modulepathElements);
-        modulePaths.add(new File(javaHome, JMODS).getAbsolutePath());
-        command.createArg()
-                .setValue(
-                        "--module-path=" + getPlatformSeparatedList(modulePaths).replace("\\", "\\\\"));
+        // JDKs with a linkable runtime can ship without packaged system modules (JEP 493).
+        if (systemJmods.isDirectory()) {
+            modulePaths.add(systemJmods.getAbsolutePath());
+        }
+        if (!modulePaths.isEmpty()) {
+            command.createArg()
+                    .setValue("--module-path="
+                            + getPlatformSeparatedList(modulePaths).replace("\\", "\\\\"));
+        }
 
         if (targetPlatform != null) {
             command.createArg().setValue("--target-platform=" + targetPlatform);

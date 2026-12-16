@@ -26,5 +26,7 @@ jobs:
     name: Verify
     uses: apache/maven-gh-actions-shared/.github/workflows/maven-verify.yml@v5
     with:
+      # Exercise the existing JMOD integration tests on a JDK without packaged system modules (JEP 493).
+      matrix-include: '[{"os":"ubuntu-latest","jdk":"25","distribution":"temurin","toolchain-distribution":"zulu"}]'
       jdk-ea: '28-ea'
       maven4-enabled: true
