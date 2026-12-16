@@ -29,11 +29,12 @@ The JMod Plugin is used to create [JMod Files](http://openjdk.java.net/jeps/261)
 
 ## Goals Overview
 
-The JMod Plugin has currently two goals:
+The JMod Plugin provides the following goals:
 
 - [jmod:create](./create-mojo.html) Create jmod files.
 - [jmod:list](./list-mojo.html) List content of a jmod file.
 - [jmod:describe](./describe-mojo.html) List content of a jmod file (module version etc.)
+- [jmod:unpack](./unpack-mojo.html) Extract all sections of a JMOD file.
 - [jmod:help](./help-mojo.html) displays help information on maven-jmod-plugin.
 ## Usage
 
@@ -51,3 +52,4 @@ To provide you with better understanding on some usages of the Maven JMod Plugin
 
 - [Usage of jmod:list](./examples/example-list.html) goal.
 - [Usage of jmod:describe](./examples/example-describe.html) goal.
+- [Usage of jmod:unpack](./examples/example-unpack.html) goal.
