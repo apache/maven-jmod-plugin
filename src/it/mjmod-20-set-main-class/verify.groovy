@@ -63,14 +63,15 @@ def validateArtifact(module, resourceNames) {
 
     Set contents = new HashSet()
 
-    JarFile jar = new JarFile(artifact)
-    Enumeration jarEntries = jar.entries()
-    while (jarEntries.hasMoreElements()) {
-        JarEntry entry = (JarEntry) jarEntries.nextElement()
-        println("Current entry: ${entry}")
-        if (!entry.isDirectory()) {
-            // Only compare files
-            contents.add(entry.getName())
+    new JarFile(artifact).withCloseable { jar ->
+        Enumeration jarEntries = jar.entries()
+        while (jarEntries.hasMoreElements()) {
+            JarEntry entry = jarEntries.nextElement()
+            println("Current entry: ${entry}")
+            if (!entry.isDirectory()) {
+                // Only compare files
+                contents.add(entry.getName())
+            }
         }
     }
 
