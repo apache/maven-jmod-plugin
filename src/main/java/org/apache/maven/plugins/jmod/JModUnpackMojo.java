@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.maven.plugins.jmod;
 
 import javax.inject.Inject;
@@ -32,7 +31,9 @@ import org.apache.maven.shared.utils.cli.Commandline;
 import org.apache.maven.toolchain.ToolchainManager;
 
 /**
- * Extracts a JMOD file using the JDK jmod tool.
+ * Extracts a JMOD file using the selected JDK's {@code jmod extract} command.
+ *
+ * @since 3.1.0
  */
 @Mojo(name = "unpack")
 public class JModUnpackMojo extends AbstractJModMojo {
@@ -40,14 +41,17 @@ public class JModUnpackMojo extends AbstractJModMojo {
     /**
      * JMOD file to extract.
      */
-    @Parameter(defaultValue = "${project.build.directory}/jmods/${project.artifactId}.jmod",
-            property = "jmodfile", required = true)
+    @Parameter(
+            defaultValue = "${project.build.directory}/jmods/${project.artifactId}.jmod",
+            property = "jmodfile",
+            required = true)
     private File jmodFile;
 
     /**
-     * Destination directory for extracted files.
+     * Destination directory for extracted files. The JDK tool creates it if needed and replaces files with
+     * matching paths. Other files in the directory are preserved.
      */
-    @Parameter(defaultValue = "${project.build.directory}/unpacked", property = "jmod.outputDirectory")
+    @Parameter(defaultValue = "${project.build.directory}/unpacked", property = "jmod.outputDirectory", required = true)
     private File outputDirectory;
 
     @Inject

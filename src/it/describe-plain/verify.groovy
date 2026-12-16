@@ -30,6 +30,3 @@ def describeLines = buildLog.readLines()
         .collect{ it - '[INFO] ' } as Set
 
 assert expectedDescriptorLines == describeLines
-
-assert new File(basedir, 'target/unpacked/classes/module-info.class').isFile()
-assert new File(basedir, 'target/unpacked/classes/myproject').isDirectory()

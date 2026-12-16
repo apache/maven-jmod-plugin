@@ -34,6 +34,7 @@ under the License.
     <menu name="Examples">
       <item name="Describe Goal" href="examples/example-describe.html"/>
       <item name="List Goal" href="examples/example-list.html"/>
+      <item name="Unpack Goal" href="examples/example-unpack.html"/>
     </menu>
   </body>
 </site>
