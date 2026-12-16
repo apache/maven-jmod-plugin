@@ -33,10 +33,11 @@
     <name>myproject.greetings</name>
 
     <dependencies>
+        <!-- The compiler resolves JPMS dependencies from the modular client JAR. -->
         <dependency>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>myproject.world</artifactId>
-            <type>jmod</type>
+            <classifier>client</classifier>
         </dependency>
     </dependencies>
 
