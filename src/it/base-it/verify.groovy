@@ -37,7 +37,11 @@ while ( jarEntries.hasMoreElements() ) {
     if ( !entry.isDirectory() ) {
         // Only compare files
         contents.add( entry.getName() )
+        if (Runtime.version().feature() >= 19) {
+            assert entry.getLastModifiedTime().toInstant() == java.time.Instant.parse('2020-01-02T03:04:06Z')
+        }
     }
 }
 
+jar.close()
 assert resourceNames == contents
