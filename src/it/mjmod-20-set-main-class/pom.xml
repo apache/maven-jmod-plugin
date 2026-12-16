@@ -38,7 +38,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>myproject.world</artifactId>
                 <version>${project.version}</version>
-                <type>jmod</type>
+                <classifier>client</classifier>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -49,7 +49,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.8.0</version>
+                    <version>@version.maven-compiler-plugin@</version>
                     <configuration>
                         <release>9</release>
                     </configuration>
