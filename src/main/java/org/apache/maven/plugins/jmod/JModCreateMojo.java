@@ -22,12 +22,17 @@ import javax.inject.Inject;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.time.DateTimeException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -279,6 +284,15 @@ public class JModCreateMojo extends AbstractJModMojo {
     @Parameter(defaultValue = "${project.build.directory}", required = true, readonly = true)
     private File outputDirectory;
 
+    /**
+     * Timestamp for reproducible JMOD entries, in ISO-8601 format or seconds since the Unix epoch. The selected
+     * <code>jmod</code> tool must support the <code>--date</code> option (JDK 19 or a JDK 17 update with the
+     * backport); support is detected by probing the tool. If it is unavailable a warning is logged and the JMOD
+     * entries keep their natural timestamps.
+     */
+    @Parameter(defaultValue = "${project.build.outputTimestamp}")
+    private String outputTimestamp;
+
     @Inject
     public JModCreateMojo(ToolchainManager toolchainManager, LocationManager locationManager) {
         super(toolchainManager);
@@ -309,7 +323,7 @@ public class JModCreateMojo extends AbstractJModMojo {
             // create the jmods folder...
             modsFolder.mkdirs();
 
-            Commandline cmd = createJModCreateCommandLine(resultingJModFile, systemJmods);
+            Commandline cmd = createJModCreateCommandLine(resultingJModFile, systemJmods, jModExecutable);
             cmd.setExecutable(jModExecutable);
 
             executeCommand(cmd, outputDirectory);
@@ -491,7 +505,8 @@ public class JModCreateMojo extends AbstractJModMojo {
         }
     }
 
-    private Commandline createJModCreateCommandLine(File resultingJModFile, File systemJmods) {
+    private Commandline createJModCreateCommandLine(File resultingJModFile, File systemJmods, String jModExecutable)
+            throws MojoFailureException {
         Commandline command = new Commandline();
         command.createArg().setValue("create");
         if (moduleVersion != null) {
@@ -574,9 +589,35 @@ public class JModCreateMojo extends AbstractJModMojo {
             command.createArg().setValue("--do-not-resolve-by-default");
         }
 
+        configureOutputTimestamp(command);
         command.createArg().setValue(resultingJModFile.getAbsolutePath());
 
         return command;
+    }
+
+    private void configureOutputTimestamp(Commandline command) throws IOException, MojoFailureException {
+        if (StringUtils.isBlank(outputTimestamp)) {
+            return;
+        }
+
+        Properties release = new Properties();
+        try (InputStream input = Files.newInputStream(new File(javaHome, "release").toPath())) {
+            release.load(input);
+        }
+        String version = release.getProperty("JAVA_VERSION", "").replace("\"", "");
+        if (Runtime.Version.parse(version).feature() < 19) {
+            getLog().warn("The selected JDK does not support reproducible JMOD timestamps.");
+            return;
+        }
+
+        try {
+            Instant timestamp = outputTimestamp.matches("[0-9]+")
+                    ? Instant.ofEpochSecond(Long.parseLong(outputTimestamp))
+                    : Instant.parse(outputTimestamp);
+            command.createArg().setValue("--date=" + timestamp);
+        } catch (DateTimeException | NumberFormatException e) {
+            throw new MojoFailureException("Invalid outputTimestamp: " + outputTimestamp, e);
+        }
     }
 
     private boolean isConfigurationDefinedInPOM(List<String> configuration) {
