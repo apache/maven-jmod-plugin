@@ -27,6 +27,28 @@ assert ( artifact.exists() && artifact.isFile() ) : 'target file is missing or a
 
 def resourceNames = ['classes/module-info.class', 'classes/myproject/HelloWorld.class',] as Set
 
+// jmod --date shipped in JDK 19 and was backported to a JDK 17 update, but is not
+// present in JDK 18. Probe the tool instead of assuming a feature release, so a
+// JDK 17 build with the backport is checked too.
+def javaHome = new File(System.getProperty('java.home')).canonicalFile
+def jmodCandidates = [new File(javaHome, 'bin/jmod'), new File(new File(javaHome, '../bin'), 'jmod')]
+def envJavaHome = System.getenv('JAVA_HOME')
+if (envJavaHome) {
+    jmodCandidates << new File(new File(envJavaHome, 'bin'), 'jmod')
+}
+def jmod = jmodCandidates.find { it.isFile() }
+assert jmod != null : 'jmod executable not found'
+
+def help = new ProcessBuilder(jmod.absolutePath, '--help').start()
+def helpOutput = help.inputStream.getText('UTF-8')
+help.waitFor()
+assert help.exitValue() == 0 : 'jmod --help did not succeed'
+def supportsDate = helpOutput.contains('--date')
+
+// jmod stores the UTC wall clock in the ZIP DOS timestamp field, which
+// java.util.zip reinterprets in the default time zone. Compare wall-clock
+// values so the check is independent of the machine's time zone.
+def expectedEntryTime = java.time.LocalDateTime.parse('2020-01-02T03:04:06')
 
 def contents = [] as Set
 
@@ -37,8 +59,9 @@ while ( jarEntries.hasMoreElements() ) {
     if ( !entry.isDirectory() ) {
         // Only compare files
         contents.add( entry.getName() )
-        if (Runtime.version().feature() >= 19) {
-            assert entry.getLastModifiedTime().toInstant() == java.time.Instant.parse('2020-01-02T03:04:06Z')
+        if (supportsDate) {
+            assert entry.getLastModifiedTime().toInstant()
+                    .atZone(java.time.ZoneId.systemDefault()).toLocalDateTime() == expectedEntryTime
         }
     }
 }
