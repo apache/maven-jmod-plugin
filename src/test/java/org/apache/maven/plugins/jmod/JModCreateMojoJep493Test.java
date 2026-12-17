@@ -21,6 +21,7 @@ package org.apache.maven.plugins.jmod;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.Arrays;
 
@@ -80,6 +81,33 @@ class JModCreateMojoJep493Test {
                 Arrays.asList(mojo.commandLine.getArguments())
                         .contains("--module-path=" + systemJmods.getAbsolutePath()),
                 () -> "system jmods missing from " + Arrays.toString(mojo.commandLine.getArguments()));
+    }
+
+    @Test
+    void createWithConfiguredModulePathAndWithoutSystemJmodsKeepsTheConfiguredPath() throws Exception {
+        File javaHomeWithoutJmods =
+                tempDir.resolve("jdk-without-jmods-configured").toFile();
+        assertTrue(javaHomeWithoutJmods.mkdir(), "test setup: fake JDK home");
+        String configuredModulePath = tempDir.resolve("application-modules").toString();
+
+        RecordingJModCreateMojo mojo = newMojo(javaHomeWithoutJmods);
+        mojo.setField("modulepathElements", Arrays.asList(configuredModulePath));
+
+        // preparePaths() resets module path elements, so build the command line directly with the configured
+        // entries and a nonexistent system JMOD directory.
+        Method builder = JModCreateMojo.class.getDeclaredMethod("createJModCreateCommandLine", File.class, File.class);
+        builder.setAccessible(true);
+        Commandline command = (Commandline) builder.invoke(
+                mojo, new File(mojo.outputDirectory, "jmods/test.jmod"), new File(javaHomeWithoutJmods, "jmods"));
+
+        assertNotNull(command, "jmod create command line");
+        assertTrue(
+                Arrays.asList(command.getArguments()).contains("--module-path=" + configuredModulePath),
+                () -> "configured module path lost: " + Arrays.toString(command.getArguments()));
+        assertFalse(
+                Arrays.asList(command.getArguments()).stream()
+                        .anyMatch(arg -> arg.contains(new File(javaHomeWithoutJmods, "jmods").getAbsolutePath())),
+                () -> "nonexistent system jmods added: " + Arrays.toString(command.getArguments()));
     }
 
     @Test
