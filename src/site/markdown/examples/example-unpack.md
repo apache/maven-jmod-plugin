@@ -1,5 +1,5 @@
 ---
-title: Unpack Goal
+title: Unpack a JMOD file
 ---
 
 <!--
@@ -23,7 +23,7 @@ limitations under the License.
 Run the goal from a Maven project and pass the input archive and output directory.
 
 ```shell
-mvn org.apache.maven.plugins:maven-jmod-plugin:${project.version}:unpack \
+mvn jmod:unpack \
   -Djmodfile="archives/my module.jmod" -Djmod.outputDirectory="target/my module"
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: Usage
+title: Describe a JMOD file
 author: 
   - Karl Heinz Marbaise khmarbaise@apache.org
 date: 2017-09-01
@@ -21,55 +21,44 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# Usage
+# Describe a JMOD file
 
-Describe Goal
--------------
-
-Assuming you have configured the Maven JMod Plugin [accordingly to the usage page](../usage.html) like the following:
+The `describe` goal prints the module descriptor stored in a JMOD file: its name and version, exports and requirements. Configure the plugin as an extension [as shown on the usage page](../usage.html),
+then add an execution of the `describe` goal:
 
 ```xml
-<project>
-  [...]
-  <build>
-    [...]
-    <plugins>
-      [...]
-      <plugin>
-        <artifactId>maven-jmod-plugin</artifactId>
-        <version>${project.version}</version>
-        <extensions>true</extensions>
-        <configuration>
-          <!-- configuration elements goes here -->
-        </configuration>
-        <executions>
-          <execution>
-            <id>describe</id>
-            <goals>
-              <goal>describe</goal>
-            </goals>
-            <phase>verify</phase>
-          </execution>
-        </executions>
-      </plugin>        
-      </plugin>
-   [...]
-</project>
+<plugin>
+  <artifactId>maven-jmod-plugin</artifactId>
+  <!-- version and <extensions>true</extensions> as on the usage page -->
+  <executions>
+    <execution>
+      <id>describe</id>
+      <goals>
+        <goal>describe</goal>
+      </goals>
+      <phase>verify</phase>
+    </execution>
+  </executions>
+</plugin>
 ```
 
-You can run via:
+Run the build:
 
 ```shell
 mvn clean verify
 ```
 
-During the above call of Maven the **jmod** files will be generated and by the **describe** goal you will get an output like the following (using toolchains):
+The `package` phase creates the JMOD file, and the `describe` goal then prints:
 
 ```text
-[INFO] --- maven-jmod-plugin:${project.version}:describe (describe) @ first-jmod ---
-[INFO] Toolchain in maven-jmod-plugin: jmod [ /../jdk1.9.0_ea+181.jdk/Contents/Home/bin/jmod ]
-[INFO] The following information is contained in the module file /.../maven-single-jmod-example/target/jmods/first-jmod.jmod
+[INFO] The following information is contained in the module file /.../first-mod/target/jmods/first-mod.jmod
 [INFO] com.corporate.project@1.0-SNAPSHOT
 [INFO] exports com.corporate.project
 [INFO] requires java.base
+```
+
+To run the goal once on an existing JMOD file, call it from the command line instead:
+
+```shell
+mvn jmod:describe -Djmodfile=target/jmods/first-mod.jmod
 ```

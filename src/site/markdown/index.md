@@ -25,7 +25,7 @@ under the License.
 -->
 
 # Apache Maven JMod Plugin
-The JMod Plugin is used to create [JMod Files](http://openjdk.java.net/jeps/261).
+The JMod Plugin creates [JMOD files](https://openjdk.org/jeps/261) with the JDK's `jmod` tool, and lists, describes and unpacks them.
 
 ## Goals Overview
 
@@ -36,15 +36,16 @@ The JMod Plugin provides the following goals:
 - [jmod:describe](./describe-mojo.html) List content of a jmod file (module version etc.)
 - [jmod:unpack](./unpack-mojo.html) Extract all sections of a JMOD file.
 - [jmod:help](./help-mojo.html) displays help information on maven-jmod-plugin.
+
 ## Usage
 
 General instructions on how to use the JMod Plugin can be found on the [usage page](./usage.html). Some more specific use cases are described in the examples given below.
 
-**Java 24+ Users:** Please be aware of the changes introduced with [JEP 493](./jep493.html)\!
+**Java 24+ Users:** Please be aware of the changes introduced with [JEP 493](./jep493.html).
 
-In case you still have questions regarding the plugin's usage, please have a look at the [FAQ](./faq.html) and feel free to contact the [user mailing list](./mailing-lists.html). The posts to the mailing list are archived and could already contain the answer to your question as part of an older thread. Hence, it is also worth browsing/searching the [mail archive](./mailing-lists.html).
+In case you still have questions regarding the plugin's usage, feel free to contact the [user mailing list](./mailing-lists.html). The posts to the mailing list are archived and could already contain the answer to your question as part of an older thread. Hence, it is also worth browsing/searching the [mail archive](./mailing-lists.html).
 
-If you feel like the plugin is missing a feature or has a defect, you can fill a feature request or bug report in our [issue tracker](./issue-management.html). When creating a new issue, please provide a comprehensive description of your concern. Especially for fixing bugs it is crucial that the developers can reproduce your problem. For this reason, entire debug logs, POMs or most preferably little demo projects attached to the issue are very much appreciated. Of course, patches are welcome, too. Contributors can check out the project from our [source repository](./scm.html) and will find supplementary information in the [guide to helping with Maven](http://maven.apache.org/guides/development/guide-helping.html).
+If you feel like the plugin is missing a feature or has a defect, you can fill a feature request or bug report in our [issue tracker](./issue-management.html). When creating a new issue, please provide a comprehensive description of your concern. Especially for fixing bugs it is crucial that the developers can reproduce your problem. For this reason, entire debug logs, POMs or most preferably little demo projects attached to the issue are very much appreciated. Of course, patches are welcome, too. Contributors can check out the project from our [source repository](./scm.html) and will find supplementary information in the [guide to helping with Maven](https://maven.apache.org/guides/development/guide-helping.html).
 
 ## Examples
 

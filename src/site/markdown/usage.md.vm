@@ -26,7 +26,7 @@ limitations under the License.
 Introduction
 ------------
 
-The Maven JMod plugin is used to create [JMod Files](http://openjdk.java.net/jeps/261) in JDK 9.
+The Maven JMod plugin creates [JMOD files](https://openjdk.org/jeps/261) with the JDK's `jmod` tool.
 
 Configuration of the Maven JMod Plugin
 --------------------------------------
@@ -57,14 +57,17 @@ The configuration elements contains the configuration for the plugin [like any o
 Requirements
 ------------
 
-Based on the foundation of the plugin it is required to have JDK 9 installed. This means either you have it configured via **JAVA\_HOME** which means to run the whole Maven build with JDK 9 or via **Toolchains**.
+The plugin needs Maven 3.9.0 or later and runs on Java 8, but the `jmod` tool it calls comes with JDK 9 and later. The plugin looks for `jmod` in this order:
 
-Howto configure Maven related to Toolchains can be read in the [Toolchains documentation](https://maven.apache.org/guides/mini/guide-using-toolchains.html).
+1. the JDK [toolchain](https://maven.apache.org/guides/mini/guide-using-toolchains.html), when one is configured;
+2. otherwise the JDK in the **JAVA\_HOME** environment variable.
+
+JDKs built with [JEP 493](./jep493.html) ship no `jmods` directory; the plugin works with them as well.
 
 Usage of the Maven JMod Plugin
 ------------------------------
 
-JMod files can contain supplemental configuration files, native libraries, legals notices, header files, man pages and native commands. The JMod files are intended to be used in relationship with [JLink](https://maven.apache.org/plugins/maven-jlink-plugin/) to produce Java Run Time Images.
+JMod files can contain supplemental configuration files, native libraries, legal notices, header files, man pages and native commands. The JMod files are intended to be used in relationship with [JLink](https://maven.apache.org/plugins/maven-jlink-plugin/) to produce Java Run Time Images.
 
 An important thing to mention is that **jmod** files are not intended to be used for run time and usual module relationships (You can't run a jvm via java using jmod files). For such purposes **jar** files exists.
 
@@ -78,7 +81,7 @@ The **first-mod** project looks similar like this (apart from the above configur
    [...]
   <groupId>com.corporate.project</groupId>
   <artifactId>first-mod</artifactId>
-  <verison>1.0-SNAPSHOT</version>
+  <version>1.0-SNAPSHOT</version>
   <packaging>jmod</packaging>
    [...]
 </project>
@@ -122,17 +125,13 @@ Finally if you like to create the **jmod** file this can be achieved by using th
 mvn clean package
 ```
 
-There will be some output lines like this (This is configured using toolchains):
+The `package` phase runs the `create` goal, which writes the JMOD file to `target/jmods/first-mod.jmod`:
 
 ```text
-[INFO] --- maven-surefire-plugin:2.19.1:test (default-test) @ first-jmod ---
-[INFO] Toolchain in maven-surefire-plugin: JDK[/../jdk1.9.0_ea+181.jdk/Contents/Home]
-[INFO] No tests to run.
-[INFO]
-[INFO] --- maven-jmod-plugin:${project.version}:create (default-create) @ first-jmod ---
-[INFO] Toolchain in maven-jmod-plugin: jmod [ /../jdk1.9.0_ea+181.jdk/Contents/Home/bin/jmod ]
-[INFO]
+[INFO] --- jmod:${project.version}:create (default-create) @ first-mod ---
 ```
+
+Run Maven with `-X` to see which `jmod` tool the plugin selected.
 
 If you like to install the resulting **jmod** file you can of course use:
 
@@ -147,3 +146,8 @@ mvn clean deploy
 ```
 
 The **jmod** files will be really installed/deployed as **jmod** file with the according extension.
+
+Reproducible JMOD files
+-----------------------
+
+The `create` goal passes `project.build.outputTimestamp` to `jmod --date`, so every entry in the JMOD file carries the same timestamp from build to build. This needs a `jmod` tool that supports `--date`: JDK 19 or later, or a JDK 17 update with the backport. With an older tool the plugin logs a warning and the entries keep their natural timestamps.
