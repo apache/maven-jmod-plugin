@@ -31,10 +31,11 @@ def resourceNames = ['classes/module-info.class', 'classes/myproject/HelloWorld.
 // present in JDK 18. Probe the tool instead of assuming a feature release, so a
 // JDK 17 build with the backport is checked too.
 def javaHome = new File(System.getProperty('java.home')).canonicalFile
-def jmodCandidates = [new File(javaHome, 'bin/jmod'), new File(new File(javaHome, '../bin'), 'jmod')]
+def jmodName = System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows') ? 'jmod.exe' : 'jmod'
+def jmodCandidates = [new File(new File(javaHome, 'bin'), jmodName), new File(new File(javaHome, '../bin'), jmodName)]
 def envJavaHome = System.getenv('JAVA_HOME')
 if (envJavaHome) {
-    jmodCandidates << new File(new File(envJavaHome, 'bin'), 'jmod')
+    jmodCandidates << new File(new File(envJavaHome, 'bin'), jmodName)
 }
 def jmod = jmodCandidates.find { it.isFile() }
 assert jmod != null : 'jmod executable not found'
