@@ -79,7 +79,7 @@ class JModCreateMojoJep493Test {
         assertNotNull(mojo.commandLine, "jmod create command line");
         assertTrue(
                 Arrays.asList(mojo.commandLine.getArguments())
-                        .contains("--module-path=" + systemJmods.getAbsolutePath()),
+                        .contains("--module-path=" + escaped(systemJmods.getAbsolutePath())),
                 () -> "system jmods missing from " + Arrays.toString(mojo.commandLine.getArguments()));
     }
 
@@ -102,11 +102,12 @@ class JModCreateMojoJep493Test {
 
         assertNotNull(command, "jmod create command line");
         assertTrue(
-                Arrays.asList(command.getArguments()).contains("--module-path=" + configuredModulePath),
+                Arrays.asList(command.getArguments()).contains("--module-path=" + escaped(configuredModulePath)),
                 () -> "configured module path lost: " + Arrays.toString(command.getArguments()));
         assertFalse(
                 Arrays.asList(command.getArguments()).stream()
-                        .anyMatch(arg -> arg.contains(new File(javaHomeWithoutJmods, "jmods").getAbsolutePath())),
+                        .anyMatch(arg ->
+                                arg.contains(escaped(new File(javaHomeWithoutJmods, "jmods").getAbsolutePath()))),
                 () -> "nonexistent system jmods added: " + Arrays.toString(command.getArguments()));
     }
 
@@ -116,7 +117,9 @@ class JModCreateMojoJep493Test {
                 tempDir.resolve("toolchain-jdk-without-jmods").toFile();
         File bin = new File(javaHomeWithoutJmods, "bin");
         assertTrue(bin.mkdirs(), "test setup: fake toolchain JDK bin");
+        // AbstractJModMojo looks for jmod.exe on Windows
         assertTrue(new File(bin, "jmod").createNewFile(), "test setup: fake jmod executable");
+        assertTrue(new File(bin, "jmod.exe").createNewFile(), "test setup: fake jmod.exe executable");
         assertFalse(new File(javaHomeWithoutJmods, "jmods").exists(), "test setup: no jmods directory");
 
         RecordingJModCreateMojo mojo = newMojo(javaHomeWithoutJmods);
@@ -139,6 +142,11 @@ class JModCreateMojoJep493Test {
                 Arrays.asList(mojo.commandLine.getArguments()).stream()
                         .anyMatch(arg -> arg.startsWith("--module-path")),
                 () -> "unexpected module path in " + Arrays.toString(mojo.commandLine.getArguments()));
+    }
+
+    /** JModCreateMojo doubles backslashes in path arguments, which matters on Windows. */
+    private static String escaped(String path) {
+        return path.replace("\\", "\\\\");
     }
 
     private RecordingJModCreateMojo newMojo(File javaHome) throws Exception {
