@@ -97,38 +97,44 @@ public abstract class AbstractJModMojo extends AbstractMojo {
             return jModExe.getAbsolutePath();
         }
 
-        // ----------------------------------------------------------------------
-        // Try to find jmod from System.getProperty( "java.home" )
-        // By default, System.getProperty( "java.home" ) = JRE_HOME and JRE_HOME
-        // should be in the JDK_HOME
-        // ----------------------------------------------------------------------
-        jModExe =
-                new File(System.getProperty("java.home") + File.separator + ".." + File.separator + "bin", jModCommand);
+        return findJModExecutable(System.getProperty("java.home"), System.getenv(), jModCommand)
+                .getAbsolutePath();
+    }
 
-        // ----------------------------------------------------------------------
-        // Try to find jmod from JAVA_HOME environment variable
-        // ----------------------------------------------------------------------
-        if (!jModExe.exists() || !jModExe.isFile()) {
-            Map<String, String> env = System.getenv();
-            String javaHome = env.get("JAVA_HOME");
-            if (StringUtils.isBlank(javaHome)) {
-                throw new IOException("The environment variable JAVA_HOME is not correctly set.");
+    /**
+     * Finds {@code jmod} in the JDK that runs Maven, then in {@code JAVA_HOME}. Since JDK 9 {@code java.home} is
+     * the JDK directory itself; JDK 8 pointed it at the bundled JRE, whose parent holds {@code bin}.
+     */
+    static File findJModExecutable(String javaHomeProperty, Map<String, String> env, String jModCommand)
+            throws IOException {
+        if (javaHomeProperty != null) {
+            File jdkJMod = new File(javaHomeProperty + File.separator + "bin", jModCommand);
+            if (jdkJMod.isFile()) {
+                return jdkJMod;
             }
-            if ((!new File(javaHome).getCanonicalFile().exists())
-                    || (new File(javaHome).getCanonicalFile().isFile())) {
-                throw new IOException("The environment variable JAVA_HOME=" + javaHome
-                        + " doesn't exist or is not a valid directory.");
+            File jreParentJMod =
+                    new File(javaHomeProperty + File.separator + ".." + File.separator + "bin", jModCommand);
+            if (jreParentJMod.isFile()) {
+                return jreParentJMod;
             }
-
-            jModExe = new File(javaHome + File.separator + "bin", jModCommand);
         }
 
+        String javaHome = env.get("JAVA_HOME");
+        if (StringUtils.isBlank(javaHome)) {
+            throw new IOException("The environment variable JAVA_HOME is not correctly set.");
+        }
+        if ((!new File(javaHome).getCanonicalFile().exists())
+                || (new File(javaHome).getCanonicalFile().isFile())) {
+            throw new IOException(
+                    "The environment variable JAVA_HOME=" + javaHome + " doesn't exist or is not a valid directory.");
+        }
+
+        File jModExe = new File(javaHome + File.separator + "bin", jModCommand);
         if (!jModExe.getCanonicalFile().exists() || !jModExe.getCanonicalFile().isFile()) {
             throw new IOException("The jmod executable '" + jModExe
                     + "' doesn't exist or is not a file. Verify the JAVA_HOME environment variable.");
         }
-
-        return jModExe.getAbsolutePath();
+        return jModExe;
     }
 
     protected boolean projectHasAlreadySetAnArtifact() {
