@@ -45,7 +45,7 @@ the `package` phase, ready for the [Maven JLink Plugin](https://maven.apache.org
 - Maven 3.9.0 or later. The plugin itself runs on Java 8.
 - A JDK 9 or later that provides the `jmod` tool, taken from the JDK
   [toolchain](https://maven.apache.org/guides/mini/guide-using-toolchains.html) when one is configured,
-  otherwise from `JAVA_HOME`.
+  otherwise from the JDK that runs Maven, then from `JAVA_HOME`.
 - JDKs built with [JEP 493](https://openjdk.org/jeps/493)
   ship no `jmods` directory; the plugin works with them too.
 - Reproducible JMOD entries (`project.build.outputTimestamp`) need a `jmod` tool with `--date`:

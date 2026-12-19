@@ -60,7 +60,8 @@ Requirements
 The plugin needs Maven 3.9.0 or later and runs on Java 8, but the `jmod` tool it calls comes with JDK 9 and later. The plugin looks for `jmod` in this order:
 
 1. the JDK [toolchain](https://maven.apache.org/guides/mini/guide-using-toolchains.html), when one is configured;
-2. otherwise the JDK in the **JAVA\_HOME** environment variable.
+2. the JDK that runs Maven;
+3. the JDK in the **JAVA\_HOME** environment variable.
 
 JDKs built with [JEP 493](./jep493.html) ship no `jmods` directory; the plugin works with them as well.
 
