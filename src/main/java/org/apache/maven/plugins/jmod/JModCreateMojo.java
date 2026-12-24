@@ -22,6 +22,8 @@ import javax.inject.Inject;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -30,6 +32,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Properties;
 
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -51,6 +55,7 @@ import org.codehaus.plexus.languages.java.jpms.LocationManager;
 import org.codehaus.plexus.languages.java.jpms.ModuleNameSource;
 import org.codehaus.plexus.languages.java.jpms.ResolvePathsRequest;
 import org.codehaus.plexus.languages.java.jpms.ResolvePathsResult;
+import org.codehaus.plexus.languages.java.version.JavaVersion;
 import org.codehaus.plexus.util.FileUtils;
 import org.codehaus.plexus.util.StringUtils;
 
@@ -309,7 +314,7 @@ public class JModCreateMojo extends AbstractJModMojo {
             File javaHome = new File(jModExecutable).getParentFile().getParentFile();
             File systemJmods = new File(javaHome, JMODS);
 
-            preparePaths();
+            preparePaths(javaHome);
 
             failIfParametersAreNotInTheirValidValueRanges();
 
@@ -404,7 +409,7 @@ public class JModCreateMojo extends AbstractJModMojo {
         return list;
     }
 
-    private void preparePaths() {
+    private void preparePaths(File jmodJavaHome) {
         boolean hasModuleDescriptor = false;
 
         // Assuming that the module-info.java is already compiled by compiler plugin so only
@@ -435,6 +440,8 @@ public class JModCreateMojo extends AbstractJModMojo {
                 Toolchain toolchain = getToolchain();
                 if (toolchain instanceof JavaToolchainImpl) {
                     request.setJdkHome(new File(((JavaToolchainImpl) toolchain).getJavaHome()));
+                    // jmod reads multi-release jars for its own release; a JDK 8 toolchain has no jmod
+                    getJdkRelease(jmodJavaHome).ifPresent(request::setTargetRelease);
                 }
 
                 resolvePathsResult = locationManager.resolvePaths(request);
@@ -493,6 +500,22 @@ public class JModCreateMojo extends AbstractJModMojo {
         // Keep class/module-path entries stable and unique while preserving order.
         classpathElements = new ArrayList<>(new LinkedHashSet<>(classpathElements));
         modulepathElements = new ArrayList<>(new LinkedHashSet<>(modulepathElements));
+    }
+
+    /**
+     * The release of the JDK at {@code jdkHome}, as recorded in its {@code release} file.
+     */
+    private static Optional<JavaVersion> getJdkRelease(File jdkHome) throws IOException {
+        File releaseFile = new File(jdkHome, "release");
+        if (!releaseFile.isFile()) {
+            return Optional.empty();
+        }
+        Properties release = new Properties();
+        try (InputStream in = Files.newInputStream(releaseFile.toPath())) {
+            release.load(in);
+        }
+        return Optional.ofNullable(release.getProperty("JAVA_VERSION"))
+                .map(version -> JavaVersion.parse(version.replace("\"", "")));
     }
 
     private boolean isJmodFile(File file) {
