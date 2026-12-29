@@ -64,3 +64,5 @@ from JDK 8, point the invoker at a newer JDK:
 ```shell
 mvn -Prun-its verify -Dinvoker.javaHome=/path/to/jdk17
 ```
+
+See [AGENTS.md](AGENTS.md) for project-specific regression checks.
